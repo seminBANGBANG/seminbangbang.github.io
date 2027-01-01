@@ -149,7 +149,7 @@ def projects():
         if not re.fullmatch(r'[a-z][a-z0-9-]*', item['slug']) or item['slug'] in ('top', 'work'): stop(where, 'slug는 영문 소문자와 -만 쓴다. top과 work는 쓸 수 없다.')
         color, custom = item['color'], item.get('page')
         data = json.loads(read(f'data/{custom}.json')) if custom else {}
-        data |= {k: item.get(k, '') for k in ('slug', 'date', 'field', 'team', 'name', 'summary', 'role', 'repo', 'figure')}
+        data |= {k: item.get(k, '') for k in ('slug', 'date', 'field', 'team', 'name', 'summary', 'role', 'mine', 'repo', 'figure')}
         data['teamlabel'] = data.pop('team')
         data['pin'] = bool(item.get('pin'))
         data |= {'page': custom or '', 'tile': color['tile'], 'text': color['text']}

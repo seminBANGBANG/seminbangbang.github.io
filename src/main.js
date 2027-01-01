@@ -326,7 +326,7 @@ let watching,spy=()=>{}
 // 직접 만든 상세 화면. 여기에 없는 프로젝트는 page.md로 만든 화면을 쓴다.
 const PAGES={}
 if(typeof officePage==='function')PAGES.office={mode:0,page:officePage,bind:officeBind,snip:3}
-if(typeof recruitmentPage==='function')PAGES.recruitment={mode:1,page:recruitmentPage,bind:recruitmentBind,snip:5}
+if(typeof recruitmentPage==='function')PAGES.recruitment={mode:1,page:recruitmentPage,bind:recruitmentBind,snip:6}
 if(typeof transitPage==='function')PAGES.transit={mode:2,page:transitPage,bind:transitBind,snip:2}
 const plainPage=({d,a,link,download,slides,personal,team,cover,onward,repo,stage})=>cover+'<section class="teamhero" id="deck"><div class="inner"><div class="'+(d.slides.length?'introgrid':'solo')+'"><div class="teamtext"><div class="teamlead">'+d.lead+'</div><div class="teamlinks">'+(team?link(team,'팀 발표자료','solid'):'')+(personal?link(personal,'분석자료',team?'':'solid'):'')+(a.repo?link(repo,'GitHub 저장소'):'')+'</div></div>'+(d.slides.length?slides:'')+'</div></div></section>'+(a.figure?.steps?.length?'<section class="stageblock" id="stage" data-nav="한눈에 보기"><div class="inner"><h2>'+a.figure.title+'</h2>'+stage+'</div></section>':'')+d.body+onward
 function detail(i){
@@ -339,7 +339,7 @@ function detail(i){
  const download=(url,f,txt)=>'<a download="'+f+'" href="'+url+'">'+txt+' ↓</a>'
  const reader=(k,txt)=>'<button data-dest="'+k+'">'+txt+'</button>'
  const slides='<div class="slides"><button class="screen" aria-label="슬라이드 크게 보기"><img alt=""></button><p class="slidecap"></p><div class="slidebar"><span aria-live="polite"></span><button class="prev" aria-label="이전 슬라이드">←</button><button class="forward" aria-label="다음 슬라이드">→</button></div></div>'
- const face=(k,tag)=>'<div class="covertitle"><'+tag+'>'+assets[k].title+'<br>'+assets[k].title2+'</'+tag+'></div>'+artwork
+ const face=(k,tag)=>'<div class="covertitle"><'+tag+'>'+assets[k].title+'<br>'+assets[k].title2+'</'+tag+'>'+(tag==='h1'&&cases[k].mine?'<p class="mine"><b>맡은 역할</b>'+cases[k].mine+'</p>':'')+'</div>'+artwork
  const cover='<section class="cover opened tone-'+a.slug+'"><div class="inner"><a class="tolist" href="#work">← 프로젝트 목록</a>'+face(i,'h1')+'</div></section>'
  const onward=cases.length<2?'':'<a class="cover onward tone-'+cases[after].slug+'" href="#'+cases[after].slug+'"><div class="inner"><span class="tolist">다음 프로젝트 →</span>'+face(after,'h2')+'</div></a>'
  const bench=(title,text,links)=>`<section id="bench"><div class="inner"><h2>${title}</h2>
@@ -391,7 +391,9 @@ function detail(i){
   let k=0;stops.forEach((el,j)=>{if(el.getBoundingClientRect().top<innerHeight*.35)k=j})
   if(k===here)return
   here=k;marks.forEach((b,j)=>j===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))
-  const list=$('.sections'),b=marks[k];list.scrollTo({left:b.offsetLeft-(list.clientWidth-b.offsetWidth)/2,behavior:paused?'instant':'smooth'})
+  const list=$('.sections'),b=marks[k],room=list.clientWidth*.86,end=b.offsetLeft+b.offsetWidth
+  const from=list.scrollWidth<=list.clientWidth?marks[0]:marks.find((m,j)=>j>=k-1&&end-m.offsetLeft<=room)||b // 왼쪽 글자가 잘리지 않게 메뉴의 시작에 맞춘다
+  list.classList.toggle('end',k===marks.length-1);list.scrollTo({left:from.offsetLeft,behavior:paused?'instant':'smooth'})
  }
  if(own){
  $('#expand').onclick=()=>{let f=$('.ide').classList.toggle('unfold');$('#expand').setAttribute('aria-expanded',String(f));$('#expand').textContent=f?'코드 접기 −':'코드 펼치기 ＋';$('.ide').scrollIntoView({behavior:paused?'instant':'smooth'})}

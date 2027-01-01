@@ -12,6 +12,13 @@ const busMonths=[66.6,93.8,101.9,103.5,102.7,95.7,101.0,101.7,106.6,99.0,88.8,56
 const busTests=['기본','비율 −5%p','비율 +5%p','비율 −10%p','비율 +10%p','변동성 제외','생활인구 반영','두 달 제외']
 const busRanks=[['강북구',1,1,1,1,2,2,1,1],['관악구',3,2,3,3,3,4,2,2],['마포구',2,3,2,4,1,1,3,3],['광진구',5,5,5,5,5,0,5,4],['용산구',5,0,4,0,4,3,4,0],['강서구',4,4,0,2,0,0,0,5],['구로구',0,0,0,0,0,5,0,0]]
 
+// B와 C의 상위 비율을 함께 바꾼 결과(2027-01-01 실데이터 추가 검증). n은 B만, B와 C만, 세 기준 모두, C만.
+const busCuts=[
+ {key:'상위 3%',n:[90,193,34,94],read:'더 엄격한 3%로 좁히면 두 기준이 함께 고른 후보는 227곳으로 줄지만, 먼저 확인할 34곳은 모두 남는다.'},
+ {key:'상위 5% (채택)',n:[175,319,34,175],read:'색을 칠한 319곳과 34곳을 더한 353곳이 후보다. B나 C를 빼고 나머지 둘을 요구하면 34곳만 남는다.'},
+ {key:'상위 10%',n:[310,711,34,310],read:'10%로 넓히면 후보는 745곳으로 늘어난다. 범위를 넓히면 기존 후보가 모두 포함되는 구조이므로 안정성의 근거로 보지 않는다.'}
+]
+
 function transitPage(c){
  const {d,link,download,reader,slides,bench,personal,team,cover,onward}=c
  const blob=busRepo+'blob/main/'
@@ -31,13 +38,13 @@ function transitPage(c){
   <p class="teamlead">팀은 승차 수요와 운행 기록을 비교해 우선 점검할 지역을 찾았다. 주간은 12개월 동안 운행당 승차가 높게 유지된 정류장을, 심야는 <b>여러 기준에서 반복 선정된 353곳</b>을 먼저 점검하도록 제안했다.</p>
   <span class="basis">2025년 서울 버스 · 주간과 심야 중 심야 분석 담당</span>
   <div class="teamlinks">${link(team,'팀 발표자료 51장','solid')}${link(busRepo,'GitHub 저장소')}</div></div>${slides}</div>
- <p class="roleline"><b>방세민 담당</b>월 누계의 일평균 보정, 세 가지 점검 기준과 자치구 순위 설계, 민감도 검증, 심야 발표자료와 대본(25~41쪽). 주간 분석과 심야 탐색 분석, N버스 시각화, 최종 코드 통합은 팀원이 담당했다.</p>
+ <p class="roleline"><b>담당 범위</b>월 누계의 일평균 보정, 세 가지 점검 기준과 자치구 순위 설계, 민감도 검증, 심야 발표자료와 대본(25~41쪽). 주간 분석과 심야 탐색 분석, N버스 시각화, 최종 코드 통합은 팀원이 담당했다.</p>
  </div></section>
 
  <section class="night" id="decision"><div class="inner"><div class="nighthead"><small>개인 분석</small><h2>승객이 많은 정류장부터 점검하면 될까?</h2></div>
   <div class="pick" id="nightpick">${busNight.keys.map(k=>'<button>'+k+'</button>').join('')}</div>
   <div class="stopfield" role="img" aria-label="승차 상위 528곳과 운행당 승차 상위 528곳의 관계. 공통 245곳, 각 목록에만 있는 정류장 283곳씩"></div>
-  <div class="nightread"><p aria-live="polite"></p><small>점 하나가 정류장 한 곳이다. 배치는 실제 위치와 무관하다.<br>2025년 23:00~04:59, 정류장 10,547곳 중 두 목록에 포함된 811곳</small></div></div></section>
+  <div class="nightread"><p aria-live="polite"></p><small>여러 기준을 함께 쓴 이유를 발표 이후 다시 확인한 비교다.<br>점 하나가 정류장 한 곳이다. 배치는 실제 위치와 무관하다.<br>2025년 23:00~04:59, 정류장 10,547곳 중 두 목록에 포함된 811곳</small></div></div></section>
  <div class="inner jump">${reader('#question','질문의 전환')}${reader('#criteria','선정 기준')}${reader('#stops','최우선 34곳')}${reader('#stable','민감도 검증')}${reader('#fieldlog','협업')}${reader('#bench','코드와 결과')}${reader('#evidence','개인 분석자료 ↓')}</div>
 
  <section class="inner question" id="question"><h2>막차를 놓친 승객은 승차 기록에 남지 않는다</h2>
@@ -46,7 +53,11 @@ function transitPage(c){
  <section class="inner criteria" id="criteria"><div class="criteriahead"><h2>약점이 다른 세 기준에서 두 번 이상 나온 곳만 남겼다</h2></div>
   <table class="abc"><thead><tr><th scope="col">기준</th><th scope="col">계산</th><th scope="col">강점</th><th scope="col">약점</th><th scope="col">선정</th></tr></thead><tbody>${criteria.map(([k,n,how,n2,good,bad])=>`<tr><th scope="row"><i>${k}</i>${n}</th><td data-h="계산">${how}</td><td data-h="강점">${good}</td><td data-h="약점">${bad}</td><td class="count">${n2}</td></tr>`).join('')}</tbody></table>
   ${c.stage}
-  <p class="aside">A의 34곳은 모두 B와 C의 교집합 353곳에 포함된다. 세 기준은 같은 승차·운행 데이터를 사용하므로 서로 독립적인 검증이 아니며, 25%와 5%는 탐색을 위해 정한 기준값이다.</p></section>
+  <div class="parts"><div><h3>세 기준은 각각 어떤 역할을 했을까?</h3><p>B와 C가 공통으로 선정한 정류장은 353곳이고, A를 충족한 34곳은 모두 그 안에 있었다. 이번 데이터에서 B와 C는 점검 후보의 범위를 정했고, A는 그중 9.6%를 먼저 확인하도록 순서를 구분했다.</p><p>후보의 수는 기준값에 따라 크게 달라진다. 353곳은 5%를 기준으로 정한 결과이며, 먼저 확인할 34곳은 기준을 좁혀도 바뀌지 않았다.</p></div>
+   <div><div class="pick" id="cutpick">${busCuts.map(x=>'<button>'+x.key+'</button>').join('')}</div><div class="partbar" role="img"></div>
+   <p class="partread" aria-live="polite"></p>
+   <p class="partnote">기준값을 바꾼 비교는 프로젝트 이후 실제 데이터로 계산한 추가 검증이다. A의 조건은 고정하고 B와 C의 범위만 바꾸었다. 막대는 B나 C가 선정한 정류장 안에서의 비율이다. <a href="${blob}src/threshold_sweep.py" target="_blank" rel="noopener">계산 코드 ↗</a></p></div></div>
+  <p class="aside">세 기준은 같은 승차·운행 데이터를 사용하므로 서로 독립적인 검증이 아니며, 25%와 5%는 탐색을 위해 정한 기준값이다.</p></section>
 
  <section class="stops" id="stops"><div class="inner"><div class="stopshead"><div><h2>먼저 확인할 34곳</h2></div><p>증편 대상이 아니라 실제 배차 간격과 막차 시각을 확인할 순서다. 운행 기록이 적을수록 운행당 승차는 작은 변화에도 크게 달라진다.</p></div>
   <div class="pick" id="stoppick"><button>운행당 승차가 많은 순</button><button>승차가 많은 순</button><button>운행이 적은 순</button></div>
@@ -84,6 +95,15 @@ function transitBind(motion,d){
   $('.nightread p').textContent=busNight.reads[k]
  }
  picks.forEach((b,k)=>b.onclick=()=>light(k));light(0)
+ const cuts=[...$('#cutpick').children],bar=$('.partbar'),parts=[['B만',''],['B와 C만','in'],['A까지 모두','top'],['C만','']]
+ const cut=k=>{
+  const {n,read}=busCuts[k]
+  cuts.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
+  if(!bar.children.length)bar.innerHTML=parts.map(([t,c])=>'<i class="'+c+'"><b></b><span>'+t+'</span></i>').join('')
+  ;[...bar.children].forEach((el,j)=>{el.style.flexGrow=n[j];el.firstChild.textContent=n[j]})
+  bar.setAttribute('aria-label',parts.map(([t],j)=>t+' '+n[j]+'곳').join(', '));$('.partread').textContent=read
+ }
+ cuts.forEach((b,k)=>b.onclick=()=>cut(k));cut(1)
  const sorts=[...$('#stoppick').children],body=$('.stoptable tbody'),more=$('#morestops'),col=[5,3,4]
  let mode=0,open=false
  const max=[3,4,5].map(i=>Math.max(...d.stops.map(s=>s[i])))

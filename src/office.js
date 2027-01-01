@@ -22,8 +22,8 @@ function officeDay(k){
 
 const officeModel={
  keys:['K-means 3군집','조건부 GMM','유형별 결제 기록'],
- title:['반복 단시간 고객이 다른 유형에 섞인다','반복 단시간 고객이 하나의 유형으로 남는다','반복 단시간 유형의 결제 기록 비율이 가장 높다'],
- reads:['반복 단시간 고객 170건 중 62건은 반복 장시간 중심의 군집에, 103건은 단회 단시간 중심의 군집에 배정된다. 이 배정으로는 별도의 안내를 설계할 수 없다.',
+ title:['반복 단시간 고객이 세 군집으로 나뉜다','반복 단시간 고객이 하나의 유형으로 남는다','반복 단시간 유형의 결제 기록 비율이 가장 높다'],
+ reads:['다른 세 유형은 각각 한 군집에 93% 이상 모였지만, 반복 단시간 고객은 가장 많이 모인 군집에도 60.6%(170건 중 103건)만 배정됐다. 이 구분으로는 이들에게 별도의 안내를 설계하기 어렵다.',
   '이용 횟수로 먼저 분기한 뒤 각 집단을 두 유형으로 나눈다. 비교 대상 2,096건의 8.1%인 170건이 단일 유형으로 구분된다.',
   '반복 단시간 유형은 58.2%로, 같은 반복 이용인 장시간 유형(44.1%)보다 높다. 결제 시점이 없어 연관성으로만 해석하며, 군집의 입력 변수로는 사용하지 않았다.']
 }
@@ -82,21 +82,35 @@ function officePage(c){
   <span class="basis">2021년과 2023년의 5~12월 비교 · 5인 팀 프로젝트</span>
   <div class="teamlinks">${link(team,'팀 발표자료 35장','solid')}${link(officeRepo,'GitHub 저장소')}</div></div>
  ${slides}</div>
- <div class="teamend"><div><small>팀의 결론</small><p>첫날 저녁에는 다음 날 방문하지 않을 위험이 높은 고객을 선별하고, 체험이 끝나면 이용 유형에 따라 결제 안내를 달리한다. 선별은 규칙으로 시작하고 모델로 대상을 넓힌다.</p></div><div><small>방세민 담당</small><p>데이터 품질 진단과 통합, 행동 변수와 군집 모델 설계, 동일 인원 조건의 규칙·모델 비교, A/B 테스트 설계</p></div></div>
+ <div class="teamend"><div><small>팀의 결론</small><p>첫날 저녁에는 다음 날 방문하지 않을 위험이 높은 고객을 선별하고, 체험이 끝나면 이용 유형에 따라 결제 안내를 달리한다. 선별은 규칙으로 시작하고 모델로 대상을 넓힌다.</p></div><div><small>담당 범위</small><p>데이터 품질 진단과 통합, 행동 변수와 군집 모델 설계, 동일 인원 조건의 규칙·모델 비교, A/B 테스트 설계</p></div></div>
  </div></section>
- <section class="opener" id="decision"><div class="inner"><div class="introgrid"><div class="decisionText"><small>개인 분석</small><h2>같은 날 세 번 들른 사람과<br>한 번 머문 사람은 같을까?</h2><p>방문일로 집계하면 두 고객은 모두 ‘하루 90분’으로 기록된다. 이용 방식에 맞는 안내를 설계하기 위해 퇴실 후 공백이 3시간 이상이면 별도의 이용으로 보는 세션 단위를 적용했다.</p></div>${chartblock}</div></div></section>
+ <section class="opener" id="decision"><div class="inner"><div class="introgrid"><div class="decisionText"><small>개인 분석</small><h2>같은 날 세 번 들른 사람과<br>한 번 머문 사람은 같을까?</h2><p>방문일로 집계하면 두 고객은 모두 ‘하루 90분’으로 기록된다. 이용 방식에 맞는 안내를 설계하기 위해 팀이 함께 만든 세션 기준(퇴실 후 공백 3시간 이상이면 별도의 이용)을 바탕으로 행동 변수를 설계했다.</p></div>${chartblock}</div></div></section>
  <div class="inner jump">${reader('#model','모델 선택')}${reader('#policy','운영 방식 비교')}${reader('#quality','데이터 품질')}${reader('#team','협업')}${reader('#bench','코드와 결과')}${reader('#evidence','개인 분석자료 ↓')}</div>
 
  <section class="stageblock"><div class="inner"><h2>체험 신청 2,096건을 네 유형으로 나누는 과정</h2>${c.stage}</div></section>
  <section class="inner modelpick" id="model"><div class="modeltext"><h2>점수보다 세분화의 목적을 기준으로 모델을 선택했다</h2>
-  <p>세분화의 목적은 이용 방식이 다른 고객에게 서로 다른 안내를 제공하는 것이다. 분리도는 K-means가 더 높았지만, 결제 기록 비율이 가장 높은 반복 단시간 고객을 하나의 유형으로 구분하는 모델은 조건부 GMM이었다. 팀은 이 제안을 최종 모델로 채택했다.</p>
+  <p>세분화의 목적은 이용 방식이 다른 고객에게 서로 다른 안내를 제공하는 것이다. 분리도는 <span style="white-space:nowrap">K-means가</span> 더 높았지만, 짧게 여러 번 이용하는 고객을 하나의 유형으로 구분하는 모델은 조건부 GMM이었다. 짧은 이용의 경계를 미리 정하지 않고 데이터에서 찾기 위해 이 모델을 선택했다. 팀은 이 제안을 최종 모델로 채택했다.</p>
+  <p>총 이용 시간은 평균 이용 시간과 겹쳐(반복 고객의 순위 상관 0.92) 제외했다. 한 번만 이용한 고객에게는 이용 간 변동폭이 정의되지 않으므로, 이용 횟수로 먼저 나눈 뒤 단회 고객은 평균 이용 시간만, 반복 고객은 변동폭까지 사용했다. 결제 기록은 학습에 쓰지 않고, 완성된 유형을 비교하는 데만 사용했다.</p>
   <table class="candidates"><caption>2021년 학습, 2022년 검증 기준 후보 비교</caption><thead><tr><th scope="col">후보</th><th scope="col">분리도</th><th scope="col">재표집 최저 일치도</th></tr></thead><tbody>
-  <tr><th scope="row">K-means 3군집</th><td>0.471</td><td>0.968</td></tr><tr><th scope="row">K-means 5군집</th><td>0.478</td><td>0.521</td></tr><tr class="chosen"><th scope="row">조건부 GMM <em>채택</em></th><td>0.453</td><td>0.959</td></tr></tbody></table></div>
-  <div class="board" id="modelboard"><h3></h3><div class="pick">${officeModel.keys.map(k=>'<button>'+k+'</button>').join('')}</div><div class="boardplot"></div><p class="boardread" aria-live="polite"></p><small>2022년 신청 2,096건 · 진한 색은 반복 단시간 고객</small></div></section>
+  <tr><th scope="row">K-means 3군집</th><td>0.471</td><td>0.968</td></tr><tr><th scope="row">K-means 5군집</th><td>0.478</td><td>0.521</td></tr><tr class="chosen"><th scope="row">조건부 GMM <em>채택</em></th><td>0.453</td><td>0.959</td></tr></tbody></table>
+  <p class="guides"><b>유형별 안내 가설</b>팀 발표에서는 반복 단시간에 시간제 이용권, 반복 장시간에 정기 이용, 단회 단시간에 불편 확인, 단회 장시간에 추가 수요 확인과 결제 혜택을 연결했다.</p></div>
+  <div class="board" id="modelboard"><h3></h3><div class="pick">${officeModel.keys.map(k=>'<button>'+k+'</button>').join('')}</div><div class="boardplot"></div><p class="boardread" aria-live="polite"></p><small>2022년 신청 2,096건 · 진한 색은 반복 단시간 고객 · 유형은 조건부 GMM의 구분이며 정답 라벨이 아니다</small></div></section>
+
+ <section class="later"><div class="inner"><div><h3>이용 유형을 구분하면 이후 방문도 더 잘 설명할 수 있을까?</h3>
+  <p>모델을 정한 뒤 프로젝트 기간에 이어서 확인했다. 군집에 사용하지 않은, 체험이 끝난 다음 날의 방문 기록으로 두 세분화 방식의 설명력을 비교했다. 두 해 모두 예측 오차의 차이가 작았고 신뢰구간이 0을 포함했다. 조건부 GMM을 채택한 이유는 예측력이 아니라, 짧은 이용의 경계를 데이터에서 찾아 안내를 나누는 데 있다.</p></div>
+  <div><table class="candidates"><caption>예측 오차(Brier 점수) · 예측 확률과 실제 결과의 평균 제곱 오차, 낮을수록 좋다</caption><thead><tr><th scope="col">평가 연도</th><th scope="col">K-means</th><th scope="col">조건부 GMM</th><th scope="col">차이의 95% 신뢰구간</th></tr></thead><tbody>
+  <tr><th scope="row">2022년 <em>2,085건</em></th><td>0.1977</td><td>0.1969</td><td>-0.00004~0.0018</td></tr><tr><th scope="row">2023년 <em>2,217건</em></th><td>0.2015</td><td>0.2015</td><td>-0.0009~0.0009</td></tr></tbody></table>
+  <small>2021년 자료로 학습했고 2023년은 탐색적 비교다. <span style="white-space:nowrap">K-means는</span> 이용 횟수와 평균 이용 시간을 쓴 별도 사양으로 위의 3군집과 다르다. 방문 요약 기록이므로 실제 재이용, 결제, 안내 효과를 뜻하지 않는다.</small></div></div>
+  <div class="inner"><div><h3>단순한 시간 규칙으로도 고객을 나눌 수 있을까?</h3>
+  <p>프로젝트 이후의 추가 검증에서 2021년 평균 이용 시간의 중앙값(단회 3.24시간, 반복 4.31시간)으로 나눈 규칙과 비교했다. 안정성과 예측 오차에서 조건부 GMM이 더 낫다는 근거는 나오지 않았다.</p>
+  <p>두 방법은 경계의 위치가 달랐다. 배정이 다른 408건은 모두 규칙이 단시간, 모델이 장시간으로 분류한 신청이다. 모델이 찾은 경계는 단회 2.26시간, 반복 2.40시간의 기준만으로도 거의 재현되므로, 운영에서는 설명하기 쉬운 시간 기준으로 바꾸는 방안도 검토할 수 있다.</p></div>
+  <div><table class="candidates"><caption>2022년 신청 2,096건 비교</caption><thead><tr><th scope="col">비교 항목</th><th scope="col">중앙값 규칙</th><th scope="col">조건부 GMM</th></tr></thead><tbody>
+  <tr><th scope="row">반복 단시간 고객</th><td>407건</td><td>170건</td></tr><tr><th scope="row">그중 결제 기록 비율</th><td>55.0%</td><td>58.2%</td></tr><tr><th scope="row">반복 고객의 재표집 평균 일치도</th><td>0.972</td><td>0.966</td></tr><tr><th scope="row">이후 방문 예측 오차</th><td>0.1962</td><td>0.1969</td></tr></tbody></table>
+  <small>예측 오차는 2,085건으로 계산했으며 차이의 95% 신뢰구간은 -0.0019~0.0005로 0을 포함한다. 2.26시간과 2.40시간은 모델의 결과에 맞춰 찾은 값이므로 독립적인 규칙의 성능이 아니다. 이 기준과 모델의 배정은 2,096건 중 16건만 달랐다. <a href="${blob}src/segment_baseline.py" target="_blank" rel="noopener">비교 코드 ↗</a></small></div></div></section>
 
  <section class="policy" id="policy"><div class="inner"><div class="policyhead"><h2>단순한 규칙과 예측 모델을 같은 인원으로 비교했다</h2></div>
   <div class="policygrid"><div class="overlap">${officeOverlap()}<small>2023년 첫 방문 고객 1,907명 중 일별 동일 인원 선별 · 선별 인원은 규칙만 99명, 둘 다 190명, 모델만 99명이며 막대 안 숫자는 그중 미방문 고객</small></div>
-  <div class="policytext"><h3>우위를 단정할 수 없었다</h3><p>포착한 고객은 규칙 188명, 모델 181명이다. 선별 100명당 차이의 95% 신뢰구간은 -6.8~1.9명으로 0을 포함한다.</p><h3>서로 다른 고객을 찾아냈다</h3><p>모델은 규칙이 선별하지 않은 고객에서 미방문 55명을 추가로 포착했다. 팀은 설명하기 쉬운 규칙을 우선 적용하고 모델로 보완하는 혼합 운영을 제안했다.</p><h3>효과는 실험으로 검증해야 한다</h3><p>5%p 차이를 확인하는 데 규칙 대상만으로는 10.2년, 첫 방문 고객 전체로는 1.6년이 필요하다. 첫 실험의 대상을 넓히도록 설계했으며, 실제 발송과 실험은 수행하지 않았다.</p></div></div></div></section>
+  <div class="policytext"><h3>전체 선별 성과에는 뚜렷한 우위가 없었다</h3><p>같은 날 같은 인원을 골라 각각 289명을 선별했다. 그중 미방문 고객은 규칙이 188명, 모델이 181명이며, 선별 100명당 차이의 95% 신뢰구간은 -6.8~1.9명으로 0을 포함한다.</p><h3>두 방법은 서로 다른 고객을 포착했다</h3><p>126명은 양쪽이 모두 찾았고, 62명은 규칙만, 55명은 모델만 찾았다. 팀 발표는 규칙으로 시작해 모델로 대상을 넓히는 혼합 운영을 제안했다. 개인 분석에서는 설명하기 쉬운 규칙을 기본으로 두고, 모델로 추가 선별하는 효용은 따로 검증해야 한다고 판단했다.</p><h3>안내의 효과는 아직 확인되지 않았다</h3><p>미방문을 잘 예측하는 것과 안내가 방문을 늘리는 것, 결제로 이어지는 것은 서로 다른 문제다. 방문율 5%p 차이를 검정력 80%로 확인하는 기간은 규칙 대상만으로 10.2년, 첫 방문 고객 전체로는 1.6년으로 계산됐다. 설계상의 계산이며 실제 발송과 실험은 수행하지 않았다.</p></div></div></div></section>
 
  <section class="inner quality" id="quality"><div><h2>제거하기 전에 기록이 다른 이유를 확인했다</h2><p>신청, 방문, 출입, 결제 기록은 집계 단위와 시각 기준이 서로 달랐다. 원본은 보존하고, 판단 근거가 확인된 항목만 보정했다.</p></div>
   <div class="checks">
@@ -110,13 +124,14 @@ function officePage(c){
   ${row(['<h3>전처리 기준이 합의되지 않은 상태</h3>','데이터로 확정할 항목과 팀이 합의할 항목을 구분해 논의 목록을 작성했다. 방문 정의에 따라 고객 511명이 달라진다는 점을 수치로 제시했다.','공통 통합 데이터와 명세를 구축해 팀 분석의 입력을 통일'])}
   ${row(['<h3>두 팀원의 서로 다른 세션 복원 방식</h3>','같은 지표로 두 방식을 비교하고 장점을 결합한 기준을 제안했다.','세션 V2 확정, 출입 이벤트 활용률 93.5% → 94.1%'])}
   ${row(['<h3>별도의 결과로 남은 군집과 예측</h3>','첫날 저녁은 미방문 위험, 체험 종료는 이용 유형으로 역할을 나누었다.','두 시점 운영안의 근거와 통합 노트북 작성'])}
+  ${row(['<h3>발표 흐름에 대한 강사의 지적</h3>','문제, 근거, 운영안의 순서로 재구성한 수정안을 작성해 팀에 공유했다.','팀 논의를 거쳐 최종 발표자료에 반영'])}
   </div>
   <p class="credit">세션 V2 구축과 운영안 구성은 공동 작업이다. 팀 발표의 다음 날 방문 예측 모델(그래디언트 부스팅)과 결제 기록 탐색은 팀원이 담당했다.</p></section>
 
  ${bench('판단의 근거가 된 코드','정리본 노트북 5개에서 판단이 바뀐 지점을 발췌했다. 프로젝트 기간에 작성한 원본 노트북 36개는 GitHub에서 확인할 수 있다.',link(officeRepo+'tree/main/notebooks','정리본 노트북')+link(officeRepo+'tree/main/original','원본 노트북 36개')+link(blob+'src/policy.py','선별 함수'))}
 
- <section class="paperblock" id="evidence"><div class="inner"><a class="pdfview" href="${personal}#page=15" target="_blank" rel="noopener"><img alt="개인 분석자료 15장. 실험 대상을 첫 방문 고객 전체로 넓히면 검증 기간이 10.2년에서 1.6년으로 줄어든다"></a><div><span class="sectionTitle">개인 분석자료　16장</span><h2>팀 발표에서 다루지 못한 근거를 보완했다</h2>
- <ul class="added"><li><b>품질 진단 재구성</b>시각 보정부터 결합까지의 판단을 독립된 노트북으로 정리하고 재실행했다.</li><li><b>선택 연도와 평가 연도의 분리</b>2022년에 나타난 모델의 우위(231명 대 218명)는 2023년에 재현되지 않았다.</li><li><b>실험 기간 재산정</b>대상을 넓힐 때 줄어드는 검증 기간을 계산했다.</li></ul>
+ <section class="paperblock" id="evidence"><div class="inner"><a class="pdfview" href="${personal}#page=15" target="_blank" rel="noopener"><img alt="개인 분석자료 15장. 실험 대상을 첫 방문 고객 전체로 넓히면 계산상 검증 기간이 10.2년에서 1.6년으로 줄어든다"></a><div><span class="sectionTitle">개인 분석자료　16장</span><h2>팀 발표에서 다루지 못한 근거를 보완했다</h2>
+ <ul class="added"><li><b>품질 진단 재구성</b>시각 보정부터 결합까지의 판단을 발표 이후 독립된 노트북으로 정리하고 재실행했다.</li><li><b>선택 연도와 평가 연도의 분리</b>프로젝트 기간의 분석으로 팀 발표 부록에 실었다. 2022년에 나타난 모델의 우위(231명 대 218명)는 2023년에 재현되지 않았다.</li><li><b>실험 기간 재산정</b>대상을 넓힐 때 줄어드는 검증 기간을 발표 이후 계산했다.</li></ul>
  ${link(personal,'개인 분석자료 보기','openpdf')}<span class="save">${download(personal,'shared-office-semin.pdf','PDF 저장')}</span><div class="links">${link(blob+'docs/case.md','상세 사례')}${link(officeRepo,'저장소')}</div></div></div></section>
  <div class="inner"><aside class="caution officeLimit"><b>데이터와 해석 범위</b><p>코드잇 부트캠프에서 계약에 따라 제공받은 실제 기업의 마스킹 데이터다. 기업의 전체 데이터가 아닐 수 있으므로 수치를 실제 규모나 성과로 해석하지 않는다. 결제 시점과 금액이 없어 매출 효과는 산정할 수 없고, 2023년은 프로젝트 중 이미 탐색한 기간이므로 독립적인 검증이 아니다.</p></aside></div>
  ${onward}`
