@@ -301,6 +301,16 @@ header{view-transition-name:site-header;overflow:clip}nav{transition:transform .
 [data-move=next]::view-transition-old(root){animation:leave .3s ease-in both}[data-move=next]::view-transition-new(root){animation:arrive .42s .2s ease-out both}
 @keyframes leave{to{opacity:0}}@keyframes arrive{from{opacity:0}}
 [data-move=swap]::view-transition-group(root){animation-duration:.3s}
+[data-hold] #case>:nth-child(n+4){content-visibility:hidden;contain-intrinsic-height:600px}
+@media(max-width:800px){
+[data-move]::view-transition-group(*){animation-duration:.46s}[data-move=close]::view-transition-group(*){animation-duration:.34s}
+[data-move]::view-transition-old(root),[data-move]::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-old(site-header){display:none}::view-transition-new(site-header){animation:none}
+:is([data-move=open],[data-move=next])::view-transition-old(root){animation:none}
+:is([data-move=open],[data-move=next])::view-transition-new(root){animation:sheet .46s cubic-bezier(.22,.8,.2,1) both}
+[data-move=close]::view-transition-old(root){animation:sheet .34s cubic-bezier(.22,.8,.2,1) reverse both}
+}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
 #bio{transition:transform .42s cubic-bezier(.18,.74,.21,1),overlay .42s allow-discrete,display .42s allow-discrete;transform:translateX(100%)}#bio[open]{animation:none;transform:none}@starting-style{#bio[open]{transform:translateX(100%)}}
 #bio::backdrop,#viewer::backdrop{transition:opacity .35s,overlay .35s allow-discrete,display .35s allow-discrete;opacity:0}:is(#bio,#viewer)[open]::backdrop{opacity:1}@starting-style{:is(#bio,#viewer)[open]::backdrop{opacity:0}}
 html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}

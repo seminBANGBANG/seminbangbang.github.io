@@ -89,12 +89,12 @@ function transitBind(motion,d){
  let seed=7;for(let i=groups.length-1;i>0;i--){seed=seed*16807%2147483647;const j=seed%(i+1);[groups[i],groups[j]]=[groups[j],groups[i]]}
  field.innerHTML=groups.map(g=>'<i data-g="'+g+'"></i>').join('')
  const picks=[...$('#nightpick').children],dots=[...field.children]
- const light=k=>{
+ const light=(k,first)=>{
   picks.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))
-  dots.forEach((el,j)=>{const g=groups[j],on=busNight.on[k].includes(g),was=el.classList.contains('lit');el.className=on?'lit'+(g===1?' both':''):'';if(on&&!was)motion(el,[{opacity:.15,transform:'scale(.4)'},{opacity:1,transform:'none'}],380,j%29*14)})
+  dots.forEach((el,j)=>{const g=groups[j],on=busNight.on[k].includes(g),was=el.classList.contains('lit');el.className=on?'lit'+(g===1?' both':''):'';if(on&&!was&&!first)motion(el,[{opacity:.15,transform:'scale(.4)'},{opacity:1,transform:'none'}],380,j%29*14)})
   $('.nightread p').textContent=busNight.reads[k]
  }
- picks.forEach((b,k)=>b.onclick=()=>light(k));light(0)
+ picks.forEach((b,k)=>b.onclick=()=>light(k));light(0,true)
  const cuts=[...$('#cutpick').children],bar=$('.partbar'),parts=[['B만',''],['B와 C만','in'],['A까지 모두','top'],['C만','']]
  const cut=k=>{
   const {n,read}=busCuts[k]

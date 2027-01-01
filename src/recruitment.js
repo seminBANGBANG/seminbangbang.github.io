@@ -2,7 +2,7 @@
 // 수치는 공개 저장소 Recruitment-Platform-Analytics의 README와 notebooks 기준.
 const jobRepo='https://github.com/seminBANGBANG/Recruitment-Platform-Analytics/'
 const jobFields=[['SW 개발',13216,6972],['기획/PM',4053,2591],['마케팅',3905,2461],['디자인',3797,2194],['운영',2512,1778],['경영지원',2292,1561],['비즈니스',1986,1330],['HW 개발',275,229],['게임 개발',215,157],['투자',171,125]]
-const comma=v=>v.toLocaleString('ko-KR')
+const comma=v=>num(v)
 
 const jobRank={
  keys:['미확보 비율','미확보 공고 수','1%p 낮출 때 줄어드는 공고'],

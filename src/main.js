@@ -137,7 +137,7 @@ $('#profile').onclick=()=>bio.showModal();$('#hideBio').onclick=()=>bio.close();
 bio.onclick=e=>{if(e.target===bio&&e.clientX<bio.getBoundingClientRect().left)bio.close()}
 // ---------- 프로젝트의 점 그래픽 ----------
 // project.toml의 [figure]를 점으로 바꾼다. 같은 점이 단계(steps)마다 자리를 옮긴다.
-const num=n=>n.toLocaleString('ko-KR'),golden=2.399963
+const comma_=new Intl.NumberFormat('ko-KR'),num=n=>comma_.format(n),golden=2.399963
 // 안쪽 항목이 바깥 항목에 들어 있는 그래픽: n은 그 안에 든 전체 수다
 const nested=f=>f.kind==='rings'||f.kind==='routes'
 // 노선도처럼 가로로 달리다 45도로 자리를 바꾸는 선들 위에 같은 간격으로 count개의 자리를 만든다.
@@ -277,12 +277,12 @@ function mountDots(box,a){
  }
  const measure=()=>{const r=field.getBoundingClientRect(),q=Math.min(devicePixelRatio,2);if(!r.width||(r.width===w&&r.height===h))return;w=r.width;h=r.height;e.width=w*q;e.height=h*q;const k=at;at=-1;was=now=null;go(k<0?(paused?steps.length-1:0):k)}
  tabs.forEach((b,k)=>b.onclick=()=>go(k,true))
- const size=new ResizeObserver(measure);size.observe(field);measure()
+ const size=new ResizeObserver(measure);size.observe(field);if(!document.documentElement.hasAttribute('data-hold'))measure() // 여는 중이면 움직임이 끝난 뒤 잰다
  // 처음 보일 때 한 번만 단계를 차례로 보여준다
  const play=()=>{if(at<steps.length-1)timer=setTimeout(()=>{go(at+1);play()},at?3000:1600)}
  const seen=new IntersectionObserver(r=>{if(r[0].isIntersecting){seen.disconnect();if(!paused)play()}},{threshold:.5});seen.observe(field)
  const find=ev=>{
-  if(T<1)return
+  if(T<1||!now)return
   const r=e.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,k=now.zones.findIndex(v=>!v.skip&&inside(v,px,py))
   tip.hidden=k<0;if(k>=0){tip.textContent=now.zones[k].tip;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px-tip.offsetWidth/2))+'px';tip.style.top=Math.max(0,py-48)+'px'}
   if(k!==focus){focus=k;draw()}
@@ -398,17 +398,17 @@ function detail(i){
  if(own){
  $('#expand').onclick=()=>{let f=$('.ide').classList.toggle('unfold');$('#expand').setAttribute('aria-expanded',String(f));$('#expand').textContent=f?'코드 접기 −':'코드 펼치기 ＋';$('.ide').scrollIntoView({behavior:paused?'instant':'smooth'})}
  const tabs=[...article.querySelectorAll('.snips button')]
- function show(k){
+ function show(k,first){
   $('.ide').classList.remove('unfold');$('#expand').textContent='코드 펼치기 ＋';$('#expand').setAttribute('aria-expanded',false)
   const x=d.snips[k];tabs.forEach((b,j)=>b.setAttribute('aria-pressed',k===j))
   $('.fileline').innerHTML='<span>'+x.source+'</span>'+link(blob+x.url,'GitHub')
-  $('.editor pre').innerHTML=x.code;$('.editor pre').scrollTo(0,0)
+  $('.editor pre').innerHTML=x.code;if(!first)$('.editor pre').scrollTo(0,0)
   $('.results h3').textContent=x.label;$('.results p').textContent=x.ex
   $('.outlabel').textContent='실행 결과　/　'+x.cat
-  const out=$('.results .output');out.innerHTML=x.html||'<pre>출력 없음. 다음 단계에서 이 표를 사용한다.</pre>';out.scrollTo(0,0)
-  rise($('.editor pre'));rise($('.results'))
+  const out=$('.results .output');out.innerHTML=x.html||'<pre>출력 없음. 다음 단계에서 이 표를 사용한다.</pre>';if(first)return
+  out.scrollTo(0,0);rise($('.editor pre'));rise($('.results'))
  }
- tabs.forEach((b,k)=>b.onclick=()=>show(k));show(own.snip);drawn=own.bind(motion,d,rise)
+ tabs.forEach((b,k)=>b.onclick=()=>show(k));show(own.snip,true);drawn=own.bind(motion,d,rise)
  }
  watching?.disconnect()
  // 떠오르는 효과는 쓰지 않는다. 화면에 들어온 차트만 그 자리에서 그려진다.
@@ -446,6 +446,8 @@ function render(i){
 }
 // 카드가 프로젝트로 열리고, 닫으면 같은 카드로 돌아온다. 다음 프로젝트는 아래 표지가 그대로 위로 올라온다.
 let moving
+// 휴대폰에서는 화면이 통째로 밀려 올라온다. 크기를 바꾸며 펼치는 움직임은 매 장면을 다시 그려서 끊긴다.
+const narrow=matchMedia('(max-width:800px)')
 function route(e){
  const i=slugOf(),old=last,root=document.documentElement
  if(bio.open)bio.close();if(viewer.open)viewer.close()
@@ -456,16 +458,18 @@ function route(e){
  const edge=el=>{const r=el.getBoundingClientRect(),w=root.clientWidth;root.style.setProperty('--edge',[r.top,w-r.right,innerHeight-r.bottom,r.left].map(v=>Math.max(0,v)+'px').join(' '))}
  const tile=k=>cards[k].querySelector('.tile'),art=k=>cards[k].querySelector('.artwork')
  root.dataset.move=kind;root.style.setProperty('--moving',cases[i>=0?i:old].tile)
- if(kind==='open'){edge(tile(i));name(art(i),'art')}
- if(kind==='next')name(next,'cover')
- if(kind==='close')name(inView($('#case .artwork'))?$('#case .artwork'):$('.readertile'),'art')
+ const grow=!narrow.matches
+ if(grow&&kind==='open'){edge(tile(i));name(art(i),'art')}
+ if(grow&&kind==='next')name(next,'cover')
+ if(grow&&kind==='close')name(inView($('#case .artwork'))?$('#case .artwork'):$('.readertile'),'art')
  const run=moving=document.startViewTransition(()=>{
-  clear();render(i)
+  // 움직이는 동안 화면 밖 구역은 배치하지 않는다(style.css의 data-hold)
+  clear();root.toggleAttribute('data-hold',i>=0);render(i);if(!grow)return
   if(kind==='open')name($('#case .artwork'),'art')
   if(kind==='next')name($('.cover'),'cover')
   if(kind==='close'){edge(tile(old));name(art(old),'art')}
  })
- run.ready.catch(()=>{});run.finished.finally(()=>{clear();if(moving===run){moving=null;delete root.dataset.move}})
+ run.ready.catch(()=>{});run.finished.finally(()=>{clear();if(moving===run){moving=null;delete root.dataset.move;if(root.hasAttribute('data-hold')){root.removeAttribute('data-hold');scrollUpdate();spy()}}})
 }
 document.addEventListener('click',e=>{let a=e.target.closest('a');if(!a||!a.getAttribute('href')?.startsWith('#')||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(a.hash==='#top'&&last>=0&&a.closest('footer')){scrollTo({top:0,behavior:paused?'instant':'smooth'});return}go(a.hash);route()})
 addEventListener('popstate',e=>{held=null;route(e)})
