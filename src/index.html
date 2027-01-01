@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{name}} — {{role}}</title><meta name="description" content="{{description}}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141619'/%3E%3Cpath d='M9 8h7a4 4 0 0 1 1.500 7.700A4.300 4.300 0 0 1 16.500 24H9zM12 11v4h4a2 2 0 0 0 0-4zM12 18v3h4.500a1.500 1.500 0 0 0 0-3z' fill='white' fill-rule='evenodd'/%3E%3Ccircle cx='24' cy='22.500' r='1.800' fill='white'/%3E%3C/svg%3E">
+<style>
+/*STYLE*/
+</style>
+<header><nav><a href="#top" aria-label="맨 위로">BSM<em>.</em></a><a href="#work">Work</a><button id="profile" aria-haspopup="dialog">Profile</button><a href="{{github}}" target="_blank" rel="noopener">GitHub ↗</a></nav><div id="reader" inert><a class="readertile" href="#work" tabindex="-1" aria-hidden="true"></a><div class="sections" role="navigation" aria-label="프로젝트 안의 구역"></div><a class="shut" href="#work">닫기　×</a></div><div id="meter"></div></header>
+<main id="top" style="scroll-margin-top:80px"><section class="track"><div class="hero"><div class="type"><h1 aria-label="{{name_en}}">{{words}}</h1><p class="role">{{role}}</p><p class="intro">{{intro}}</p><p class="contact">{{mail}}<a href="{{github}}" target="_blank" rel="noopener">GitHub ↗</a></p></div><div class="art"><canvas role="img" aria-label="흩어진 점이 모여 곡면을 이루고, 손이 가는 곳의 단면을 재는 그래픽"></canvas><button id="pause" aria-label="애니메이션 멈춤">Ⅱ</button></div></div></section>
+<section class="work" id="work"><div class="row head"><h2>Selected work<em>.</em></h2></div><div class="projects"></div><noscript>프로젝트와 그래픽을 보려면 이 HTML 파일을 Chrome 또는 Edge에서 열어 주세요.</noscript></section>
+</main><article id="case" hidden tabindex="-1"></article>
+<footer><p><b>{{name}}</b>{{role}}</p>{{mail}}<a href="{{github}}" target="_blank" rel="noopener">GitHub ↗</a><a class="up" href="#top">위로 ↑</a></footer>
+<dialog id="viewer" aria-label="팀 발표 슬라이드"><div class="viewbar"><span></span><a target="_blank" rel="noopener">PDF에서 보기 ↗</a><button class="viewclose">닫기　×</button></div><img alt=""><div class="viewfoot"><button class="prev" aria-label="이전 슬라이드">←</button><p aria-live="polite"></p><button class="forward" autofocus aria-label="다음 슬라이드">→</button></div></dialog>
+<dialog id="bio" aria-labelledby="bname"><div class="row bar"><span></span><button id="hideBio">닫기　×</button></div>
+<h2 id="bname">{{name}}</h2><p>{{role}}</p><p class="contact">{{mail}}<a href="{{github}}" target="_blank" rel="noopener">GitHub ↗</a></p>
+<dl>{{profile}}</dl></dialog><script>
+/*SCRIPT*/
+</script></html>
